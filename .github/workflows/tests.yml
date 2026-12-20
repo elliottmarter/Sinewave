@@ -32,9 +32,11 @@ jobs:
       - run: npm test
 
   # Reminder that every pull request bumps the version (see CONTRIBUTING.md).
+  # Skipped for Dependabot, which can't bump it, and for pull requests that only change
+  # .github/ or Markdown files, since those don't change what ships.
   version-bump:
     name: Version bumped
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -42,6 +44,10 @@ jobs:
         run: |
           read_version() { grep -oE "'[0-9]+\.[0-9]+\.[0-9]+'" | tr -d "'"; }
           git fetch --depth=1 origin "${{ github.base_ref }}"
+          if ! git diff --name-only FETCH_HEAD HEAD | grep -qvE '^\.github/|\.md$'; then
+            echo "Only .github/ or Markdown files changed, so no version bump is needed."
+            exit 0
+          fi
           base=$(git show FETCH_HEAD:player/version.js 2>/dev/null | read_version || true)
           head=$(read_version < player/version.js)
           echo "Base: ${base:-none}  This pull request: $head"
