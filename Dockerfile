@@ -1,5 +1,5 @@
 # Sinewave: the CMS dashboard, API, web player and SQLite database, in one container.
-FROM node:22-alpine
+FROM node:26-alpine
 
 # Headless Chromium takes the screenshots shown on web page cards in the dashboard (server/src/webpreview.js).
 # Noto covers most scripts and emoji so pages don't render as boxes.
